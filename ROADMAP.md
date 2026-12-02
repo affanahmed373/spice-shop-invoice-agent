@@ -26,9 +26,9 @@ Done when: "How much did we spend on atta in March?" matches a hand calculation 
 
 ## 3. Tests and CI (priority: high)
 Proves: tested LLM pipelines.
-- [ ] pytest for vendor and line-item extraction on `demo_invoices/`.
-- [ ] Golden questions with exact expected answers, run from `rag-agent-evals`.
-- [ ] GitHub Actions: lint + pytest on every push.
+- [x] pytest for vendor and line-item extraction on `demo_invoices/`.
+- [x] Golden questions with exact expected answers, run from `rag-agent-evals`.
+- [x] GitHub Actions: lint + pytest on every push.
 
 ## 4. Photographed bills (priority: medium)
 Proves: vision-LLM OCR, multimodal extraction.

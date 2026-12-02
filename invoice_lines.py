@@ -200,6 +200,15 @@ class LineStore:
                     [line.row() for line in lines],
                 )
 
+    def fetch(self, sql: str, params: tuple[object, ...] = ()) -> list[sqlite3.Row]:
+        statement = _read_only_sql(sql)
+        if statement.startswith("Rejected:"):
+            raise ValueError(statement)
+        try:
+            return list(self.conn.execute(statement, params))
+        except sqlite3.Error as exc:
+            raise ValueError(f"SQL error: {exc}") from exc
+
     def query(self, sql: str, limit: int = 50) -> str:
         statement = _read_only_sql(sql)
         if statement.startswith("Rejected:"):

@@ -39,16 +39,21 @@ Answers the buttons should be able to reach, once Gemini is configured:
 - Invoice RE-2026005 total: 93,60 EUR.
 - Atta spend in March: 142,30 EUR.
 
+## Tests and CI (roadmap section 3)
+
+1. [x] `tests/test_demo_invoices.py` checks all 9 vendors and all 20 line items against `demo_invoices/`.
+2. [x] `evals/golden_questions.json` has the four exact answers. `rag-agent-evals` scores them with `python scripts/run_eval.py --agent spice-shop`. The run on 2026-12-02 was 4 passed, fact coverage 1.0. It does not call Gemini.
+3. [x] `.github/workflows/ci.yml` runs ruff and pytest on every push and pull request. It has not run on GitHub until this is pushed.
+
+`ruff check` passed and `pytest` passed: 3 tests.
+
 ## Next
 
-Roadmap section 3: tests and CI.
-
-1. pytest for vendor and line-item extraction on `demo_invoices/`.
-2. Golden questions with exact expected answers, run from `rag-agent-evals`.
-3. GitHub Actions: lint + pytest on every push.
+Roadmap section 4: photographed bills. Extract the same `InvoiceLine` fields from phone photos with a vision model, and compare them with pdfplumber where a bill exists as both a PDF and a photo.
 
 ## Session notes
 
 - 2026-12-02: Recorded section 1 as the next block of work. No code yet.
 - 2026-12-02: Added the demo bills, startup indexing, banner, example buttons, and the new title. `uv run` cannot start `.venv\Scripts\python.exe` on this machine because Windows Application Control blocks that file. Generation and extraction were checked with the installed Python 3.13 instead. The Gradio page was not opened in a browser in this session.
 - 2026-12-02: The README quick start was already committed, so the next step was the SQL line items. March atta spend matches 142,30 EUR. Not committed yet.
+- 2026-12-02: Added extraction tests, golden questions, and CI. Local pytest passed 3 tests. The eval runner passed 4 of 4. Not committed yet. The `rag-agent-evals` repo also has the new dataset and `--agent spice-shop`.

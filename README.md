@@ -98,16 +98,33 @@ uv run python app.py
 
 Set `INVOICE_SOURCE=demo` to force those synthetic bills even when `QDRANT_HOST` is set. Real bills stay out of the repo. The `invoices/` folder is gitignored. The PDFs in `demo_invoices/` are generated fiction.
 
+## Tests
+
+```bash
+uv sync --group dev
+uv run ruff check .
+uv run pytest
+```
+
+`tests/test_demo_invoices.py` checks vendor and line-item extraction against `demo_invoices/`. `evals/golden_questions.json` holds the exact answers. Score them from the `rag-agent-evals` repo, which calls `eval_api.answer` and does not call Gemini:
+
+```bash
+python scripts/run_eval.py --agent spice-shop --spice-shop-root ../spice-shop-invoice-agent
+```
+
 ## Project Layout
 
 ```
 spice-shop-invoice-agent/
 ├── app.py                       # Local Gradio app
+├── eval_api.py                  # Exact demo answers for rag-agent-evals
 ├── invoice_agent.py             # Retrieval tools, SQL tool, and Gemini agent
 ├── invoice_lines.py             # InvoiceLine model and read-only SQLite store
 ├── vector_storage.py            # PDF extraction, chunking, embeddings, and upsert
 ├── generate_demo_invoices.py    # Writes the synthetic bills in demo_invoices/
 ├── demo_invoices/               # Fake supplier PDFs, safe to publish
+├── evals/golden_questions.json  # Exact answers scored by rag-agent-evals
+├── tests/test_demo_invoices.py  # Extraction and golden-answer tests
 ├── invoice_agent.ipynb          # Original exploratory notebook
 ├── vector_storage.ipynb         # Original exploratory notebook
 ├── invoices/                    # Local invoice PDFs (gitignored, not in this repo)

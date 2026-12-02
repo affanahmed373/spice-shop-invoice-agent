@@ -12,7 +12,6 @@ from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from qdrant_client import QdrantClient
 from qdrant_client.models import Distance, PointStruct, VectorParams
-from sentence_transformers import SentenceTransformer
 
 from invoice_lines import LineStore, lines_from_documents
 
@@ -128,7 +127,9 @@ def line_items_from_table(table: list[list[object]], page_number: int) -> list[d
         cells = [_cell(cell) for cell in row]
         if not any(cells):
             continue
-        get = lambda key: cells[indexes[key]] if indexes[key] is not None and indexes[key] < len(cells) else ""
+        def get(key: str) -> str:
+            index = indexes[key]
+            return cells[index] if index is not None and index < len(cells) else ""
         product = " ".join(part for part in (get("brand"), get("description")) if part).strip() or " ".join(cells)
         if not re.search(r"[A-Za-z]{3,}", product):
             continue
@@ -206,6 +207,8 @@ def ingest_pdfs(pdf_paths: list[str | Path], vendor_overrides: dict[str, str] | 
     if not documents:
         return 0
     if embeddings is None:
+        from sentence_transformers import SentenceTransformer
+
         raw_vectors = SentenceTransformer(EMBEDDING_MODEL_NAME).encode([document.page_content for document in documents], show_progress_bar=True)
     else:
         raw_vectors = embeddings.embed_documents([document.page_content for document in documents])
