@@ -26,8 +26,8 @@ INVOICES: list[dict[str, object]] = [
         "number": "RE-2026001",
         "date": "03.03.2026",
         "lines": [
-            ("A100", "Chakki Atta 10kg", 4, 1190),
-            ("H100", "Haldi 1kg", 2, 410),
+            ("A100", "Chakki Atta 10kg", 4, "BAG", 1190),
+            ("H100", "Haldi 1kg", 2, "KG", 410),
         ],
     },
     {
@@ -36,9 +36,9 @@ INVOICES: list[dict[str, object]] = [
         "number": "RE-2026002",
         "date": "18.03.2026",
         "lines": [
-            ("A100", "Chakki Atta 10kg", 3, 1240),
-            ("T240", "PG Tips Tea Bags 240", 6, 680),
-            ("B500", "Basmati Rice 5kg", 2, 850),
+            ("A100", "Chakki Atta 10kg", 3, "BAG", 1240),
+            ("T240", "PG Tips Tea Bags 240", 6, "BOX", 680),
+            ("B500", "Basmati Rice 5kg", 2, "BAG", 850),
         ],
     },
     {
@@ -47,8 +47,8 @@ INVOICES: list[dict[str, object]] = [
         "number": "RE-2026003",
         "date": "22.03.2026",
         "lines": [
-            ("A100", "Chakki Atta 10kg", 5, 1150),
-            ("H100", "Haldi 1kg", 3, 460),
+            ("A100", "Chakki Atta 10kg", 5, "BAG", 1150),
+            ("H100", "Haldi 1kg", 3, "KG", 460),
         ],
     },
     {
@@ -57,8 +57,8 @@ INVOICES: list[dict[str, object]] = [
         "number": "RE-2026004",
         "date": "02.04.2026",
         "lines": [
-            ("B500", "Basmati Rice 5kg", 8, 820),
-            ("H100", "Haldi 1kg", 4, 390),
+            ("B500", "Basmati Rice 5kg", 8, "BAG", 820),
+            ("H100", "Haldi 1kg", 4, "KG", 390),
         ],
     },
     {
@@ -67,8 +67,8 @@ INVOICES: list[dict[str, object]] = [
         "number": "RE-2026005",
         "date": "15.04.2026",
         "lines": [
-            ("T240", "PG Tips Tea Bags 240", 10, 620),
-            ("B500", "Basmati Rice 5kg", 4, 790),
+            ("T240", "PG Tips Tea Bags 240", 10, "BOX", 620),
+            ("B500", "Basmati Rice 5kg", 4, "BAG", 790),
         ],
     },
     {
@@ -77,8 +77,8 @@ INVOICES: list[dict[str, object]] = [
         "number": "RE-2026006",
         "date": "28.04.2026",
         "lines": [
-            ("A100", "Chakki Atta 10kg", 6, 1210),
-            ("T240", "PG Tips Tea Bags 240", 4, 650),
+            ("A100", "Chakki Atta 10kg", 6, "BAG", 1210),
+            ("T240", "PG Tips Tea Bags 240", 4, "BOX", 650),
         ],
     },
     {
@@ -87,8 +87,8 @@ INVOICES: list[dict[str, object]] = [
         "number": "RE-2026007",
         "date": "06.05.2026",
         "lines": [
-            ("H100", "Haldi 1kg", 5, 440),
-            ("B500", "Basmati Rice 5kg", 3, 810),
+            ("H100", "Haldi 1kg", 5, "KG", 440),
+            ("B500", "Basmati Rice 5kg", 3, "BAG", 810),
         ],
     },
     {
@@ -97,8 +97,8 @@ INVOICES: list[dict[str, object]] = [
         "number": "RE-2026008",
         "date": "19.05.2026",
         "lines": [
-            ("T240", "PG Tips Tea Bags 240", 8, 640),
-            ("A100", "Chakki Atta 10kg", 2, 1170),
+            ("T240", "PG Tips Tea Bags 240", 8, "BOX", 640),
+            ("A100", "Chakki Atta 10kg", 2, "BAG", 1170),
         ],
     },
     {
@@ -107,9 +107,9 @@ INVOICES: list[dict[str, object]] = [
         "number": "RE-2026009",
         "date": "02.06.2026",
         "lines": [
-            ("A100", "Chakki Atta 10kg", 4, 1200),
-            ("H100", "Haldi 1kg", 2, 400),
-            ("B500", "Basmati Rice 5kg", 2, 830),
+            ("A100", "Chakki Atta 10kg", 4, "BAG", 1200),
+            ("H100", "Haldi 1kg", 2, "KG", 400),
+            ("B500", "Basmati Rice 5kg", 2, "BAG", 830),
         ],
     },
 ]
@@ -126,7 +126,7 @@ def _escape(text: str) -> str:
 def _page_stream(invoice: dict[str, object]) -> bytes:
     lines = invoice["lines"]
     assert isinstance(lines, list)
-    total = sum(int(qty) * int(price) for _, _, qty, price in lines)
+    total = sum(int(qty) * int(price) for _, _, qty, _, price in lines)
     commands = ["0.6 w"]
     y = 790
 
@@ -145,12 +145,12 @@ def _page_stream(invoice: dict[str, object]) -> bytes:
         y -= 18
         text(48, y, line)
 
-    columns = [40, 70, 250, 50, 70, 70]
-    headers = ["Pos", "Art.-Nr", "Bezeichnung", "Menge", "E.-Preis", "G.-Preis"]
+    columns = [34, 52, 176, 40, 54, 62, 62]
+    headers = ["Pos", "Art.-Nr", "Bezeichnung", "Menge", "Einheit", "E.-Preis", "G.-Preis"]
     rows = [headers]
-    for index, (sku, product, qty, price) in enumerate(lines, start=1):
+    for index, (sku, product, qty, unit, price) in enumerate(lines, start=1):
         amount = int(qty) * int(price)
-        rows.append([str(index), str(sku), str(product), str(qty), eur(int(price)), eur(amount)])
+        rows.append([str(index), str(sku), str(product), str(qty), str(unit), eur(int(price)), eur(amount)])
 
     row_height = 20
     table_top = y - 28
@@ -202,7 +202,7 @@ def write_demo_invoices(directory: Path = OUTPUT_DIR) -> list[Path]:
         assert isinstance(lines, list) and lines
         path = directory / f"{number}.pdf"
         path.write_bytes(render_pdf(_page_stream(invoice)))
-        total = sum(int(qty) * int(price) for _, _, qty, price in lines)
+        total = sum(int(qty) * int(price) for _, _, qty, _, price in lines)
         print(f"{path.name}: {invoice['vendor']} {invoice['date']} total {eur(total)} EUR, {len(lines)} lines")
         written.append(path)
     return written

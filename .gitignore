@@ -1,6 +1,7 @@
 __pycache__/
 *.py[cod]
 .env
+invoice_lines.db
 
 # Private invoice PDFs stay on disk only. Synthetic demo bills are committed.
 invoices/

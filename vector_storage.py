@@ -14,6 +14,8 @@ from qdrant_client import QdrantClient
 from qdrant_client.models import Distance, PointStruct, VectorParams
 from sentence_transformers import SentenceTransformer
 
+from invoice_lines import LineStore, lines_from_documents
+
 COLLECTION_NAME = os.getenv("QDRANT_COLLECTION", "pdf_document_embeddings")
 EMBEDDING_MODEL_NAME = os.getenv("EMBEDDING_MODEL", "all-MiniLM-L6-v2")
 EMBEDDING_DIMENSION = 384
@@ -118,7 +120,9 @@ def line_items_from_table(table: list[list[object]], page_number: int) -> list[d
     def find_col(*hints: str) -> int | None:
         return next((index for index, header in enumerate(headers) if any(hint in header for hint in hints)), None)
 
-    indexes = {"brand": find_col("marke", "brand", "marque"), "description": find_col("bezeichnung", "description", "artikel", "item", "product"), "qty": find_col("menge", "qty", "quantity", "anzahl"), "unit_price": find_col("e.-preis", "e-preis", "unit", "einzel"), "amount": find_col("g.-preis", "g-preis", "amount", "betrag", "total"), "article_no": find_col("art.-nr", "art-nr", "sku", "code")}
+    indexes = {"brand": find_col("marke", "brand", "marque"), "description": find_col("bezeichnung", "description", "artikel", "item", "product"), "qty": find_col("menge", "qty", "quantity", "anzahl"), "uom": find_col("einheit", "uom"), "unit_price": find_col("e.-preis", "e-preis", "unit", "einzel"), "amount": find_col("g.-preis", "g-preis", "amount", "betrag", "total"), "article_no": find_col("art.-nr", "art-nr", "sku", "code")}
+    if indexes["uom"] is None:
+        indexes["uom"] = next((index for index, header in enumerate(headers) if header == "unit"), None)
     items = []
     for row_index, row in enumerate(table[1:], start=1):
         cells = [_cell(cell) for cell in row]
@@ -129,7 +133,7 @@ def line_items_from_table(table: list[list[object]], page_number: int) -> list[d
         if not re.search(r"[A-Za-z]{3,}", product):
             continue
         fields = {**{key: get(key) for key in indexes}, "product": product, "raw": " | ".join(cell for cell in cells if cell)}
-        items.append({"text": format_line_item_text(fields), "page_number": page_number, "item_index": row_index, "product": product, "unit_price": fields["unit_price"], "amount": fields["amount"]})
+        items.append({"text": format_line_item_text(fields), "page_number": page_number, "item_index": row_index, "product": product, "qty": fields["qty"], "unit": fields["uom"], "unit_price": fields["unit_price"], "amount": fields["amount"]})
     return items
 
 
@@ -141,8 +145,11 @@ def line_items_from_text(page_text: str, page_number: int) -> list[dict[str, obj
         if not match:
             continue
         groups = match.groups()
-        fields = {"article_no": groups[1] if len(groups) == 7 else groups[0], "qty": groups[2], "product": groups[3] if len(groups) == 7 else groups[1], "unit_price": groups[4], "amount": groups[6] if len(groups) == 7 else groups[5], "raw": line}
-        items.append({"text": format_line_item_text(fields), "page_number": page_number, "item_index": len(items) + 1, "product": fields["product"], "unit_price": fields["unit_price"], "amount": fields["amount"]})
+        if len(groups) == 7:
+            fields = {"article_no": groups[1], "qty": groups[2], "uom": "", "product": groups[3], "unit_price": groups[4], "amount": groups[6], "raw": line}
+        else:
+            fields = {"article_no": groups[0], "qty": groups[2], "uom": groups[3], "product": groups[1], "unit_price": groups[4], "amount": groups[5], "raw": line}
+        items.append({"text": format_line_item_text(fields), "page_number": page_number, "item_index": len(items) + 1, "product": fields["product"], "qty": fields["qty"], "unit": fields["uom"], "unit_price": fields["unit_price"], "amount": fields["amount"]})
     return items
 
 
@@ -164,7 +171,7 @@ def extract_documents(pdf_paths: list[str | Path], vendor_overrides: dict[str, s
                     documents.append(document)
             line_items = [item for table in tables for item in line_items_from_table(table, page_number)] or line_items_from_text(page_text, page_number)
             for item in line_items:
-                documents.append(Document(page_content=prefix + str(item["text"]), metadata={**metadata, "page_number": item["page_number"], "chunk_type": "line_item", "item_index": item["item_index"], "product": item["product"], "unit_price": item["unit_price"], "amount": item["amount"]}))
+                documents.append(Document(page_content=prefix + str(item["text"]), metadata={**metadata, "page_number": item["page_number"], "chunk_type": "line_item", "item_index": item["item_index"], "product": item["product"], "qty": item.get("qty", ""), "unit": item.get("unit", ""), "unit_price": item["unit_price"], "amount": item["amount"]}))
     return documents, summaries
 
 
@@ -192,8 +199,10 @@ def demo_invoice_paths() -> list[Path]:
     return sorted(directory.glob("*.pdf"))
 
 
-def ingest_pdfs(pdf_paths: list[str | Path], vendor_overrides: dict[str, str] | None = None, client: QdrantClient | None = None, embeddings: object | None = None, create_collection: bool = False) -> int:
+def ingest_pdfs(pdf_paths: list[str | Path], vendor_overrides: dict[str, str] | None = None, client: QdrantClient | None = None, embeddings: object | None = None, create_collection: bool = False, line_store: LineStore | None = None) -> int:
     documents, _ = extract_documents(pdf_paths, vendor_overrides)
+    store = line_store if line_store is not None else LineStore()
+    store.replace_sources([Path(path).name for path in pdf_paths], lines_from_documents(documents))
     if not documents:
         return 0
     if embeddings is None:
@@ -212,16 +221,17 @@ def ingest_pdfs(pdf_paths: list[str | Path], vendor_overrides: dict[str, str] | 
     return len(points)
 
 
-def index_demo_invoices(embeddings: object) -> QdrantClient:
+def index_demo_invoices(embeddings: object) -> tuple[QdrantClient, LineStore]:
     paths = demo_invoice_paths()
     if not paths:
         raise RuntimeError("No PDFs found in demo_invoices. Run generate_demo_invoices.py first.")
     client = QdrantClient(location=":memory:")
-    count = ingest_pdfs(paths, client=client, embeddings=embeddings, create_collection=True)
+    lines = LineStore(":memory:")
+    count = ingest_pdfs(paths, client=client, embeddings=embeddings, create_collection=True, line_store=lines)
     if count == 0:
         raise RuntimeError("Demo invoices produced no searchable chunks.")
     print(f"Indexed {count} chunks from {len(paths)} demo invoices into in-memory Qdrant.")
-    return client
+    return client, lines
 
 
 if __name__ == "__main__":

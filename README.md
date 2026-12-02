@@ -16,7 +16,7 @@ uv run python app.py
 
 Leave `QDRANT_HOST` unset. Gradio opens in the browser, indexes the synthetic bills in `demo_invoices/` into memory, and shows "Demo data, not the shop's bills." The first launch downloads the `all-MiniLM-L6-v2` embedding model.
 
-The three buttons ask for the cheapest PG Tips vendor, an atta price comparison, and the total on invoice RE-2026005 (93,60 EUR).
+The buttons ask for the cheapest PG Tips vendor, an atta price comparison, the total on invoice RE-2026005 (93,60 EUR), and how much the demo bills spent on atta in March (142,30 EUR). That last total comes from the SQLite line items, not from a retrieved chunk.
 
 In Command Prompt use `set GOOGLE_API_KEY=your-gemini-key`. In bash use `export GOOGLE_API_KEY=your-gemini-key`.
 
@@ -37,10 +37,6 @@ uv sync
 
 Real bills are never committed. The `invoices/` folder is gitignored, so the shop's PDFs stay on the local machine.
 
-## Current limits
-
-Prices and totals are answered from retrieved line-item chunks, so the agent compares what the vector search returns rather than querying every bill. Exact totals over a period ("how much did we spend in March?") need the line items in a structured table, which is the next planned step.
-
 ## Tech Stack
 
 - **LangChain** — Agent orchestration & text splitting
@@ -48,6 +44,7 @@ Prices and totals are answered from retrieved line-item chunks, so the agent com
 - **Qdrant** — Vector database for semantic search
 - **sentence-transformers** (`all-MiniLM-L6-v2`) — Embedding model
 - **pdfplumber** — PDF text + table extraction
+- **SQLite** — Line items for totals and date filters
 
 ## Pipeline
 
@@ -55,7 +52,8 @@ Prices and totals are answered from retrieved line-item chunks, so the agent com
 2. **Chunking** — Store both page text chunks and structured `line_item` chunks
 3. **Embedding** — Generate 384-dim embeddings via `all-MiniLM-L6-v2`
 4. **Vector storage** — Store embeddings in Qdrant for similarity search
-5. **Agent** — LangChain agent backed by Gemini queries the vector store to answer questions
+5. **Line items** — Store each table row in SQLite (`invoice_lines`) with vendor, date, product, quantity, unit, unit price, and line total
+6. **Agent** — LangChain agent backed by Gemini. Read-only SQL answers totals. Vector search matches product names.
 
 ## Setup
 
@@ -105,7 +103,8 @@ Set `INVOICE_SOURCE=demo` to force those synthetic bills even when `QDRANT_HOST`
 ```
 spice-shop-invoice-agent/
 ├── app.py                       # Local Gradio app
-├── invoice_agent.py             # Retrieval tools and Gemini agent
+├── invoice_agent.py             # Retrieval tools, SQL tool, and Gemini agent
+├── invoice_lines.py             # InvoiceLine model and read-only SQLite store
 ├── vector_storage.py            # PDF extraction, chunking, embeddings, and upsert
 ├── generate_demo_invoices.py    # Writes the synthetic bills in demo_invoices/
 ├── demo_invoices/               # Fake supplier PDFs, safe to publish

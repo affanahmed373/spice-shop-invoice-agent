@@ -13,12 +13,17 @@ from langchain_qdrant import QdrantVectorStore
 from qdrant_client import QdrantClient
 from qdrant_client.http import models as qmodels
 
+from invoice_lines import LineStore
 from vector_storage import COLLECTION_NAME, EMBEDDING_MODEL_NAME, get_qdrant_client
 
 SYSTEM_MESSAGE = (
     "You are an invoice analysis assistant for multi-vendor invoices. "
-    "Use search_qdrant for general invoice questions. Use compare_prices_across_vendors "
-    "for price comparisons. Always cite vendor, invoice number, product, and unit price."
+    "Use query_invoice_lines for totals, counts, and filters by vendor, product, or date. "
+    "Amounts are EUR and dates are YYYY-MM-DD. Round money with ROUND(amount, 2). "
+    "If a month is named and the year is not, use a year that is present in invoice_lines. "
+    "Use search_qdrant when the user's product wording may differ from the stored name, then filter with LIKE. "
+    "Use compare_prices_across_vendors for unit-price comparisons. "
+    "Always cite vendor, invoice number, product, and unit price."
 )
 
 
@@ -48,15 +53,28 @@ def _vendor_key(document: Document) -> str:
 
 
 class InvoiceAgent:
-    def __init__(self, client: QdrantClient | None = None, embeddings: HuggingFaceEmbeddings | None = None) -> None:
+    def __init__(self, client: QdrantClient | None = None, embeddings: HuggingFaceEmbeddings | None = None, lines: LineStore | None = None) -> None:
         self.embeddings = embeddings or HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL_NAME)
         self.vectorstore = QdrantVectorStore(client=client or get_qdrant_client(), collection_name=COLLECTION_NAME, embedding=self.embeddings, content_payload_key="text")
+        self.lines = lines if lines is not None else LineStore()
         self.llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash")
 
         @tool
         def search_qdrant(query: str) -> str:
             """Search invoice text and line items for a question."""
             return self._format(self._retrieve(query))
+
+        @tool
+        def query_invoice_lines(sql: str) -> str:
+            """Run one read-only SELECT over the invoice_lines table.
+
+            Columns: vendor, invoice_number, date (YYYY-MM-DD), product, quantity, unit,
+            unit_price (EUR), line_total (EUR), source.
+            Use this for totals and for every line in a date range. Example:
+            SELECT ROUND(SUM(line_total), 2) AS total_eur FROM invoice_lines
+            WHERE product LIKE '%atta%' COLLATE NOCASE AND date >= '2026-03-01' AND date < '2026-04-01'
+            """
+            return self.lines.query(sql)
 
         @tool
         def compare_prices_across_vendors(product_query: str) -> str:
@@ -73,7 +91,7 @@ class InvoiceAgent:
                         documents.append(document)
             return self._format(documents)
 
-        self.graph = create_agent(model=self.llm, tools=[search_qdrant, compare_prices_across_vendors], system_prompt=SYSTEM_MESSAGE)
+        self.graph = create_agent(model=self.llm, tools=[query_invoice_lines, search_qdrant, compare_prices_across_vendors], system_prompt=SYSTEM_MESSAGE)
 
     def _retrieve(self, query: str, *, line_items_only: bool = False, fetch_k: int = 40) -> list[Document]:
         search_filter = None

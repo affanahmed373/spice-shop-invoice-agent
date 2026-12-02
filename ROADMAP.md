@@ -18,10 +18,10 @@ Done when: the README quick start (`uv sync`, set `GOOGLE_API_KEY`, `uv run pyth
 
 ## 2. Structured line items + SQL tool (priority: high)
 Proves: structured outputs, text-to-SQL, agents that combine tools.
-- [ ] Pydantic `InvoiceLine` (vendor, invoice number, date, product, quantity, unit, unit price, line total), filled from the pdfplumber tables.
-- [ ] Store the lines in SQLite (Postgres later) next to the Qdrant chunks.
-- [ ] Agent tools: read-only SQL over the line-item table for totals and comparisons; vector search to match product names ("chakki atta" vs "atta 10kg").
-- [ ] Remove the "Current limits" note in the README once totals come from SQL.
+- [x] Pydantic `InvoiceLine` (vendor, invoice number, date, product, quantity, unit, unit price, line total), filled from the pdfplumber tables.
+- [x] Store the lines in SQLite (Postgres later) next to the Qdrant chunks.
+- [x] Agent tools: read-only SQL over the line-item table for totals and comparisons; vector search to match product names ("chakki atta" vs "atta 10kg").
+- [x] Remove the "Current limits" note in the README once totals come from SQL.
 Done when: "How much did we spend on atta in March?" matches a hand calculation over the demo bills.
 
 ## 3. Tests and CI (priority: high)

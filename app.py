@@ -3,7 +3,7 @@
 With no QDRANT_HOST, the app indexes demo_invoices/ into in-memory Qdrant at startup.
 Set QDRANT_HOST (or INVOICE_SOURCE=cloud) to query the shop's Qdrant collection instead.
 INVOICE_SOURCE=demo forces the synthetic bills even when QDRANT_HOST is set.
-The only secret a public Space needs is GOOGLE_API_KEY.
+Set GOOGLE_API_KEY in the environment. There is no hosted demo.
 """
 
 from __future__ import annotations
@@ -20,6 +20,7 @@ EXAMPLES = (
     ("Cheapest vendor", "Which vendor has the cheapest unit price for PG Tips tea bags?"),
     ("Price comparison", "Compare atta prices across vendors."),
     ("Invoice total", "What is the total amount on invoice RE-2026005?"),
+    ("March atta spend", "How much did we spend on atta in March?"),
 )
 
 
@@ -34,7 +35,8 @@ def using_demo_index() -> bool:
 
 def build_demo_agent() -> InvoiceAgent:
     embeddings = HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL_NAME)
-    return InvoiceAgent(client=index_demo_invoices(embeddings), embeddings=embeddings)
+    client, lines = index_demo_invoices(embeddings)
+    return InvoiceAgent(client=client, embeddings=embeddings, lines=lines)
 
 
 agent: InvoiceAgent | None = None
@@ -76,11 +78,13 @@ with gr.Blocks(title="Spice Shop Invoice Agent") as demo:
         cheapest = gr.Button(EXAMPLES[0][0])
         compare = gr.Button(EXAMPLES[1][0])
         total = gr.Button(EXAMPLES[2][0])
+        march = gr.Button(EXAMPLES[3][0])
     output = gr.Markdown(label="Answer")
     question.submit(answer, inputs=question, outputs=output)
     cheapest.click(lambda: ask_example(EXAMPLES[0][1]), outputs=[question, output])
     compare.click(lambda: ask_example(EXAMPLES[1][1]), outputs=[question, output])
     total.click(lambda: ask_example(EXAMPLES[2][1]), outputs=[question, output])
+    march.click(lambda: ask_example(EXAMPLES[3][1]), outputs=[question, output])
 
 
 if __name__ == "__main__":
