@@ -42,6 +42,8 @@ The notebooks are still available as experiments, but the maintained implementat
 uv sync
 ```
 
+The public demo needs only `GOOGLE_API_KEY`. Leave `QDRANT_HOST` unset and the app indexes `demo_invoices/` into memory. Set the Qdrant variables when you want the shop's real collection.
+
 Set these environment variables locally (or as Space secrets on Hugging Face):
 
 | Variable | Description |
@@ -64,28 +66,41 @@ Ask questions from the command line:
 uv run python invoice_agent.py
 ```
 
-Run the Gradio app:
+Run the Gradio app against the shop's Qdrant collection:
 
 ```bash
 uv run python app.py
 ```
 
+Run the public demo locally, with synthetic bills and no Qdrant account:
+
+```bash
+python generate_demo_invoices.py
+uv run python app.py
+```
+
+Unset `QDRANT_HOST` for that second command, or set `INVOICE_SOURCE=demo`. The app prints a banner: "Demo data, not the shop's bills." Buttons fill in a cheapest-vendor question, an atta price comparison, and the total for invoice RE-2026005.
+
 ## Hugging Face Spaces
 
-Yes. This project can run as a **Gradio Space**. Create a Space with the Gradio SDK, upload `app.py`, `invoice_agent.py`, `vector_storage.py`, `pyproject.toml`, `uv.lock`, and any indexed data/configuration you need, then add `GOOGLE_API_KEY`, `QDRANT_API_KEY`, and `QDRANT_HOST` as Space secrets. The Space connects to the existing Qdrant collection; it does not expose the API keys to users.
+Create a Space with the Gradio SDK and deploy this repo, including `demo_invoices/`. Set `GOOGLE_API_KEY` as a secret. Do not set `QDRANT_HOST`. On startup the Space indexes the synthetic bills into in-memory Qdrant.
 
-For a public demo, avoid committing invoice PDFs containing personal or commercial information. The current UI queries an already-indexed Qdrant collection. PDF upload and per-user ingestion would require an additional upload flow and storage policy.
+The Space link is not listed yet. Add a "Try it" link at the top of this README once the Space is public, and use the same link on the profile README and the CV.
+
+Real bills stay out of the repo. The `invoices/` folder is gitignored. The committed PDFs in `demo_invoices/` are generated fiction.
 
 ## Project Layout
 
 ```
 spice-shop-invoice-agent/
-├── app.py                  # Hugging Face Spaces / Gradio entrypoint
-├── invoice_agent.py        # Retrieval tools and Gemini agent
-├── vector_storage.py       # PDF extraction, chunking, embeddings, and upsert
-├── invoice_agent.ipynb     # Original exploratory notebook
-├── vector_storage.ipynb    # Original exploratory notebook
-├── invoices/               # Local invoice PDFs (gitignored, not in this repo)
+├── app.py                       # Hugging Face Spaces / Gradio entrypoint
+├── invoice_agent.py             # Retrieval tools and Gemini agent
+├── vector_storage.py            # PDF extraction, chunking, embeddings, and upsert
+├── generate_demo_invoices.py    # Writes the synthetic bills in demo_invoices/
+├── demo_invoices/               # Fake supplier PDFs, safe to publish
+├── invoice_agent.ipynb          # Original exploratory notebook
+├── vector_storage.ipynb         # Original exploratory notebook
+├── invoices/                    # Local invoice PDFs (gitignored, not in this repo)
 ```
 
 The original notebooks remain useful for Colab exploration, but they are no longer required to run the project.

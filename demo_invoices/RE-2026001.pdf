@@ -1,0 +1,80 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 2057 >>
+stream
+0.6 w
+BT /F2 16 Tf 1 0 0 1 48.00 790.00 Tm (Lahore Spice GmbH) Tj ET
+BT /F1 11 Tf 1 0 0 1 48.00 772.00 Tm (Supplier: Lahore Spice GmbH) Tj ET
+BT /F1 11 Tf 1 0 0 1 48.00 754.00 Tm (Email: accounts@lahorespice.example) Tj ET
+BT /F1 11 Tf 1 0 0 1 48.00 736.00 Tm (Invoice No: RE-2026001) Tj ET
+BT /F1 11 Tf 1 0 0 1 48.00 718.00 Tm (Invoice Date: 03.03.2026) Tj ET
+BT /F1 11 Tf 1 0 0 1 48.00 700.00 Tm (Currency: EUR) Tj ET
+BT /F1 11 Tf 1 0 0 1 48.00 682.00 Tm (Synthetic invoice for the public demo. Not a real bill.) Tj ET
+48.00 634.00 40.00 20.00 re S
+BT /F2 9 Tf 1 0 0 1 52.00 640.00 Tm (Pos) Tj ET
+88.00 634.00 70.00 20.00 re S
+BT /F2 9 Tf 1 0 0 1 92.00 640.00 Tm (Art.-Nr) Tj ET
+158.00 634.00 250.00 20.00 re S
+BT /F2 9 Tf 1 0 0 1 162.00 640.00 Tm (Bezeichnung) Tj ET
+408.00 634.00 50.00 20.00 re S
+BT /F2 9 Tf 1 0 0 1 412.00 640.00 Tm (Menge) Tj ET
+458.00 634.00 70.00 20.00 re S
+BT /F2 9 Tf 1 0 0 1 462.00 640.00 Tm (E.-Preis) Tj ET
+528.00 634.00 70.00 20.00 re S
+BT /F2 9 Tf 1 0 0 1 532.00 640.00 Tm (G.-Preis) Tj ET
+48.00 614.00 40.00 20.00 re S
+BT /F1 9 Tf 1 0 0 1 52.00 620.00 Tm (1) Tj ET
+88.00 614.00 70.00 20.00 re S
+BT /F1 9 Tf 1 0 0 1 92.00 620.00 Tm (A100) Tj ET
+158.00 614.00 250.00 20.00 re S
+BT /F1 9 Tf 1 0 0 1 162.00 620.00 Tm (Chakki Atta 10kg) Tj ET
+408.00 614.00 50.00 20.00 re S
+BT /F1 9 Tf 1 0 0 1 412.00 620.00 Tm (4) Tj ET
+458.00 614.00 70.00 20.00 re S
+BT /F1 9 Tf 1 0 0 1 462.00 620.00 Tm (11,90) Tj ET
+528.00 614.00 70.00 20.00 re S
+BT /F1 9 Tf 1 0 0 1 532.00 620.00 Tm (47,60) Tj ET
+48.00 594.00 40.00 20.00 re S
+BT /F1 9 Tf 1 0 0 1 52.00 600.00 Tm (2) Tj ET
+88.00 594.00 70.00 20.00 re S
+BT /F1 9 Tf 1 0 0 1 92.00 600.00 Tm (H100) Tj ET
+158.00 594.00 250.00 20.00 re S
+BT /F1 9 Tf 1 0 0 1 162.00 600.00 Tm (Haldi 1kg) Tj ET
+408.00 594.00 50.00 20.00 re S
+BT /F1 9 Tf 1 0 0 1 412.00 600.00 Tm (2) Tj ET
+458.00 594.00 70.00 20.00 re S
+BT /F1 9 Tf 1 0 0 1 462.00 600.00 Tm (4,10) Tj ET
+528.00 594.00 70.00 20.00 re S
+BT /F1 9 Tf 1 0 0 1 532.00 600.00 Tm (8,20) Tj ET
+BT /F2 12 Tf 1 0 0 1 48.00 570.00 Tm (Total: 55,80 EUR) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000002359 00000 n 
+0000002429 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+2504
+%%EOF

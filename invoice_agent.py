@@ -10,6 +10,7 @@ from langchain.tools import tool
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_qdrant import QdrantVectorStore
+from qdrant_client import QdrantClient
 from qdrant_client.http import models as qmodels
 
 from vector_storage import COLLECTION_NAME, EMBEDDING_MODEL_NAME, get_qdrant_client
@@ -47,9 +48,9 @@ def _vendor_key(document: Document) -> str:
 
 
 class InvoiceAgent:
-    def __init__(self) -> None:
-        self.embeddings = HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL_NAME)
-        self.vectorstore = QdrantVectorStore(client=get_qdrant_client(), collection_name=COLLECTION_NAME, embedding=self.embeddings, content_payload_key="text")
+    def __init__(self, client: QdrantClient | None = None, embeddings: HuggingFaceEmbeddings | None = None) -> None:
+        self.embeddings = embeddings or HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL_NAME)
+        self.vectorstore = QdrantVectorStore(client=client or get_qdrant_client(), collection_name=COLLECTION_NAME, embedding=self.embeddings, content_payload_key="text")
         self.llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash")
 
         @tool

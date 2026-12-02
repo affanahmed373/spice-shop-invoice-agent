@@ -11,7 +11,7 @@ import pdfplumber
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from qdrant_client import QdrantClient
-from qdrant_client.models import PointStruct
+from qdrant_client.models import Distance, PointStruct, VectorParams
 from sentence_transformers import SentenceTransformer
 
 COLLECTION_NAME = os.getenv("QDRANT_COLLECTION", "pdf_document_embeddings")
@@ -176,19 +176,52 @@ def get_qdrant_client() -> QdrantClient:
     return QdrantClient(url=host, api_key=api_key)
 
 
-def ingest_pdfs(pdf_paths: list[str | Path], vendor_overrides: dict[str, str] | None = None) -> int:
+def _vector(vector: object) -> list[float]:
+    values = vector.tolist() if hasattr(vector, "tolist") else vector
+    return [float(value) for value in values]
+
+
+def ensure_collection(client: QdrantClient, collection_name: str = COLLECTION_NAME) -> None:
+    if client.collection_exists(collection_name=collection_name):
+        return
+    client.create_collection(collection_name=collection_name, vectors_config=VectorParams(size=EMBEDDING_DIMENSION, distance=Distance.COSINE))
+
+
+def demo_invoice_paths() -> list[Path]:
+    directory = Path(__file__).resolve().parent / "demo_invoices"
+    return sorted(directory.glob("*.pdf"))
+
+
+def ingest_pdfs(pdf_paths: list[str | Path], vendor_overrides: dict[str, str] | None = None, client: QdrantClient | None = None, embeddings: object | None = None, create_collection: bool = False) -> int:
     documents, _ = extract_documents(pdf_paths, vendor_overrides)
     if not documents:
         return 0
-    model = SentenceTransformer(EMBEDDING_MODEL_NAME)
-    vectors = model.encode([document.page_content for document in documents], show_progress_bar=True)
+    if embeddings is None:
+        raw_vectors = SentenceTransformer(EMBEDDING_MODEL_NAME).encode([document.page_content for document in documents], show_progress_bar=True)
+    else:
+        raw_vectors = embeddings.embed_documents([document.page_content for document in documents])
+    qdrant = client or get_qdrant_client()
+    if create_collection:
+        ensure_collection(qdrant)
     points = []
-    for vector, document in zip(vectors, documents):
+    for vector, document in zip(raw_vectors, documents):
         key = f"{document.metadata.get('source')}|{document.metadata.get('page_number')}|{document.metadata.get('chunk_type')}|{document.page_content}"
         point_id = int(hashlib.sha256(key.encode()).hexdigest(), 16) % 10**18
-        points.append(PointStruct(id=point_id, vector=vector.tolist(), payload={"text": document.page_content, **document.metadata}))
-    get_qdrant_client().upsert(collection_name=COLLECTION_NAME, wait=True, points=points)
+        points.append(PointStruct(id=point_id, vector=_vector(vector), payload={"text": document.page_content, **document.metadata}))
+    qdrant.upsert(collection_name=COLLECTION_NAME, wait=True, points=points)
     return len(points)
+
+
+def index_demo_invoices(embeddings: object) -> QdrantClient:
+    paths = demo_invoice_paths()
+    if not paths:
+        raise RuntimeError("No PDFs found in demo_invoices. Run generate_demo_invoices.py first.")
+    client = QdrantClient(location=":memory:")
+    count = ingest_pdfs(paths, client=client, embeddings=embeddings, create_collection=True)
+    if count == 0:
+        raise RuntimeError("Demo invoices produced no searchable chunks.")
+    print(f"Indexed {count} chunks from {len(paths)} demo invoices into in-memory Qdrant.")
+    return client
 
 
 if __name__ == "__main__":

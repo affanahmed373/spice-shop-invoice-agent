@@ -11,9 +11,9 @@ Add the skill to the CV only after the item is pushed.
 Proves: a deployed RAG agent a recruiter can try, without exposing the shop's real bills.
 - [ ] Script that generates 8-10 fake supplier bills (made-up vendors, products like atta, basmati, haldi, PG Tips, prices in EUR) into `demo_invoices/`, committed to the repo.
 - [ ] Gradio Space on Hugging Face: index `demo_invoices/` at startup (in-memory Qdrant), Gemini key as a Space secret.
-- [ ] Banner in the app: "Demo data, not the shop's bills".
-- [ ] Example question buttons: cheapest vendor, price comparison, invoice total.
-- [ ] Rename the Gradio title from "Invoice Agent" to "Spice Shop Invoice Agent".
+- [x] Banner in the app: "Demo data, not the shop's bills".
+- [x] Example question buttons: cheapest vendor, price comparison, invoice total.
+- [x] Rename the Gradio title from "Invoice Agent" to "Spice Shop Invoice Agent".
 - [ ] "Try it" link at the top of the README.
 Done when: the Space link works and is in the README, the profile README and the CV.
 

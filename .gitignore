@@ -2,6 +2,8 @@ __pycache__/
 *.py[cod]
 .env
 
-# Private invoice PDFs stay on disk only
+# Private invoice PDFs stay on disk only. Synthetic demo bills are committed.
 invoices/
 *.pdf
+!demo_invoices/
+!demo_invoices/*.pdf
