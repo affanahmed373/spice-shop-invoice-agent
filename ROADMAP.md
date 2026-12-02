@@ -3,19 +3,18 @@
 Planned improvements. Each item lists the skill it proves and what "done" means.
 Add the skill to the CV only after the item is pushed.
 
-## Frontend showcase and hosting
+## Frontend
 - Frontend: **Gradio** (`app.py`), kept.
-- Demo hosting: Hugging Face Space with the Gradio SDK, free CPU tier; it sleeps when idle (section 1). Gemini key as a Space secret, demo bills only.
+- Demo runs locally (section 1). Set `GOOGLE_API_KEY` in the environment. Leave `QDRANT_HOST` unset so `demo_invoices/` loads into in-memory Qdrant. There is no hosted URL.
 
-## 1. Live demo with synthetic bills (priority: highest)
-Proves: a deployed RAG agent a recruiter can try, without exposing the shop's real bills.
-- [ ] Script that generates 8-10 fake supplier bills (made-up vendors, products like atta, basmati, haldi, PG Tips, prices in EUR) into `demo_invoices/`, committed to the repo.
-- [ ] Gradio Space on Hugging Face: index `demo_invoices/` at startup (in-memory Qdrant), Gemini key as a Space secret.
+## 1. Local demo with synthetic bills (priority: highest)
+Proves: a recruiter can run the synthetic-bill demo from the README, and the shop's real bills stay off the machine they clone.
+- [x] Script that generates 8-10 fake supplier bills (made-up vendors, products like atta, basmati, haldi, PG Tips, prices in EUR) into `demo_invoices/`, committed to the repo.
+- [x] Local Gradio app indexes `demo_invoices/` at startup when `QDRANT_HOST` is unset (in-memory Qdrant). `GOOGLE_API_KEY` comes from the environment.
 - [x] Banner in the app: "Demo data, not the shop's bills".
 - [x] Example question buttons: cheapest vendor, price comparison, invoice total.
 - [x] Rename the Gradio title from "Invoice Agent" to "Spice Shop Invoice Agent".
-- [ ] "Try it" link at the top of the README.
-Done when: the Space link works and is in the README, the profile README and the CV.
+Done when: the README quick start (`uv sync`, set `GOOGLE_API_KEY`, `uv run python app.py`) is how someone runs the demo. No Space URL.
 
 ## 2. Structured line items + SQL tool (priority: high)
 Proves: structured outputs, text-to-SQL, agents that combine tools.

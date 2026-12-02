@@ -2,7 +2,30 @@
 
 A RAG agent built as volunteer work for a real Pakistani spice and grocery shop. The shop buys from several suppliers, and the bills pile up as PDFs. The owner adds those bills to a vector store and asks questions in plain language, such as which supplier is cheapest for a product, instead of comparing bills by hand.
 
-The agent extracts text and line items from each PDF bill, stores them in Qdrant, and answers with the vendor, invoice number, product and unit price it used.
+The agent extracts text and line items from each PDF bill, stores them in Qdrant, and answers with the vendor, invoice number, product and unit price it used. It runs on your machine. There is no hosted demo.
+
+## Quick start
+
+Python 3.12 or newer. From the repo root:
+
+```powershell
+uv sync
+$env:GOOGLE_API_KEY = "your-gemini-key"
+uv run python app.py
+```
+
+Leave `QDRANT_HOST` unset. Gradio opens in the browser, indexes the synthetic bills in `demo_invoices/` into memory, and shows "Demo data, not the shop's bills." The first launch downloads the `all-MiniLM-L6-v2` embedding model.
+
+The three buttons ask for the cheapest PG Tips vendor, an atta price comparison, and the total on invoice RE-2026005 (93,60 EUR).
+
+In Command Prompt use `set GOOGLE_API_KEY=your-gemini-key`. In bash use `export GOOGLE_API_KEY=your-gemini-key`.
+
+If Windows Application Control blocks `.venv\Scripts\python.exe`, recreate the environment with your installed Python, then sync again:
+
+```powershell
+py -3.13 -m venv .venv
+uv sync
+```
 
 ## What the shop asks
 
@@ -36,15 +59,11 @@ Prices and totals are answered from retrieved line-item chunks, so the agent com
 
 ## Setup
 
-The notebooks are still available as experiments, but the maintained implementation is now in `vector_storage.py`, `invoice_agent.py`, and `app.py`. Install dependencies with:
+The notebooks are still available as experiments, but the maintained implementation is now in `vector_storage.py`, `invoice_agent.py`, and `app.py`.
 
-```bash
-uv sync
-```
+The demo needs only `GOOGLE_API_KEY`. Leave `QDRANT_HOST` unset and the app indexes `demo_invoices/` into memory. Set the Qdrant variables when you want the shop's real collection.
 
-The public demo needs only `GOOGLE_API_KEY`. Leave `QDRANT_HOST` unset and the app indexes `demo_invoices/` into memory. Set the Qdrant variables when you want the shop's real collection.
-
-Set these environment variables locally (or as Space secrets on Hugging Face):
+Environment variables:
 
 | Variable | Description |
 |---|---|
@@ -66,34 +85,26 @@ Ask questions from the command line:
 uv run python invoice_agent.py
 ```
 
-Run the Gradio app against the shop's Qdrant collection:
+Run the Gradio app against the shop's Qdrant collection (set `QDRANT_HOST` and `QDRANT_API_KEY` first):
 
 ```bash
 uv run python app.py
 ```
 
-Run the public demo locally, with synthetic bills and no Qdrant account:
+Regenerate the synthetic bills, then open the same local app with `QDRANT_HOST` unset:
 
 ```bash
-python generate_demo_invoices.py
+uv run python generate_demo_invoices.py
 uv run python app.py
 ```
 
-Unset `QDRANT_HOST` for that second command, or set `INVOICE_SOURCE=demo`. The app prints a banner: "Demo data, not the shop's bills." Buttons fill in a cheapest-vendor question, an atta price comparison, and the total for invoice RE-2026005.
-
-## Hugging Face Spaces
-
-Create a Space with the Gradio SDK and deploy this repo, including `demo_invoices/`. Set `GOOGLE_API_KEY` as a secret. Do not set `QDRANT_HOST`. On startup the Space indexes the synthetic bills into in-memory Qdrant.
-
-The Space link is not listed yet. Add a "Try it" link at the top of this README once the Space is public, and use the same link on the profile README and the CV.
-
-Real bills stay out of the repo. The `invoices/` folder is gitignored. The committed PDFs in `demo_invoices/` are generated fiction.
+Set `INVOICE_SOURCE=demo` to force those synthetic bills even when `QDRANT_HOST` is set. Real bills stay out of the repo. The `invoices/` folder is gitignored. The PDFs in `demo_invoices/` are generated fiction.
 
 ## Project Layout
 
 ```
 spice-shop-invoice-agent/
-├── app.py                       # Hugging Face Spaces / Gradio entrypoint
+├── app.py                       # Local Gradio app
 ├── invoice_agent.py             # Retrieval tools and Gemini agent
 ├── vector_storage.py            # PDF extraction, chunking, embeddings, and upsert
 ├── generate_demo_invoices.py    # Writes the synthetic bills in demo_invoices/
